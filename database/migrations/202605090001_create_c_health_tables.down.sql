@@ -1,0 +1,14 @@
+DROP TABLE IF EXISTS risk_alerts;
+DROP TABLE IF EXISTS health_timeline_events;
+DROP TABLE IF EXISTS health_metric_records;
+DROP TABLE IF EXISTS health_records;
+DROP TABLE IF EXISTS archive_confirmations;
+DROP TABLE IF EXISTS archive_drafts;
+DROP TABLE IF EXISTS health_concern_items;
+DROP TABLE IF EXISTS health_semantic_summaries;
+DROP TABLE IF EXISTS ai_task_logs;
+DROP TABLE IF EXISTS medical_documents;
+DROP TABLE IF EXISTS material_parse_results;
+DROP TABLE IF EXISTS health_source_materials;
+DROP TABLE IF EXISTS family_members;
+DROP TABLE IF EXISTS user_phone_profiles;

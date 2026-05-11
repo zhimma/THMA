@@ -8,8 +8,10 @@ import (
 	"time"
 
 	"github.com/redis/go-redis/v9"
+	"go.temporal.io/sdk/client"
 
 	"github.com/zhimma/grove/internal/config"
+	"github.com/zhimma/grove/internal/healthai/modelgateway"
 	"github.com/zhimma/grove/pkg/auth"
 	"github.com/zhimma/grove/pkg/cache"
 	pkgcasbin "github.com/zhimma/grove/pkg/casbin"
@@ -24,19 +26,21 @@ import (
 )
 
 type Provider struct {
-	Config       *config.Config
-	DB           database.Repo
-	RedisClient  *redis.Client
-	TokenManager *auth.Manager
-	JobClient    *job.Client
-	JobServer    *job.Server
-	Enforcers    map[string]*pkgcasbin.Enforcer
-	Storage      *storage.Manager
-	TxManager    transaction.Manager
-	Cache        *cache.Manager
-	HTTPClient   *httpclient.Client
-	Event        *event.Dispatcher
-	Scheduler    *scheduler.Scheduler
+	Config         *config.Config
+	DB             database.Repo
+	RedisClient    *redis.Client
+	TokenManager   *auth.Manager
+	JobClient      *job.Client
+	JobServer      *job.Server
+	Enforcers      map[string]*pkgcasbin.Enforcer
+	Storage        *storage.Manager
+	TxManager      transaction.Manager
+	Cache          *cache.Manager
+	HTTPClient     *httpclient.Client
+	Event          *event.Dispatcher
+	Scheduler      *scheduler.Scheduler
+	ModelGateway   modelgateway.Gateway
+	TemporalClient client.Client
 }
 
 type Option func(*Provider) error
@@ -53,6 +57,8 @@ func APIOptions() []Option {
 		WithCache(),
 		WithHTTPClient(),
 		WithEvent(),
+		WithModelGateway(),
+		WithTemporalClient(),
 	}
 }
 
@@ -67,13 +73,16 @@ func ConsoleOptions() []Option {
 		WithCache(),
 		WithHTTPClient(),
 		WithEvent(),
+		WithModelGateway(),
 	}
 }
 
 func WorkerOptions() []Option {
 	return []Option{
+		WithDatabase(),
 		WithRedis(),
 		WithJobServer(),
+		WithModelGateway(),
 	}
 }
 
@@ -378,6 +387,45 @@ func WithEvent() Option {
 	}
 }
 
+func WithModelGateway() Option {
+	return func(p *Provider) error {
+		gateway, err := modelgateway.NewFromConfig(p.Config.AI.ModelGateway)
+		if err != nil {
+			return err
+		}
+		p.ModelGateway = gateway
+		return nil
+	}
+}
+
+func WithTemporalClient() Option {
+	return func(p *Provider) error {
+		if !p.Config.Temporal.Enabled {
+			return nil
+		}
+		cfg := p.Config.Temporal
+		if strings.TrimSpace(cfg.HostPort) == "" {
+			cfg.HostPort = client.DefaultHostPort
+		}
+		if strings.TrimSpace(cfg.Namespace) == "" {
+			cfg.Namespace = client.DefaultNamespace
+		}
+		if strings.TrimSpace(cfg.Identity) == "" {
+			cfg.Identity = p.Config.App.Name + "-api"
+		}
+		temporalClient, err := client.Dial(client.Options{
+			HostPort:  cfg.HostPort,
+			Namespace: cfg.Namespace,
+			Identity:  cfg.Identity,
+		})
+		if err != nil {
+			return fmt.Errorf("dial temporal client: %w", err)
+		}
+		p.TemporalClient = temporalClient
+		return nil
+	}
+}
+
 func WithScheduler() Option {
 	return func(p *Provider) error {
 		sched, err := scheduler.New(scheduler.Config{
@@ -406,6 +454,9 @@ func (p *Provider) Close() error {
 		if err := p.JobClient.Close(); err != nil {
 			errs = append(errs, err)
 		}
+	}
+	if p.TemporalClient != nil {
+		p.TemporalClient.Close()
 	}
 	if p.RedisClient != nil {
 		if err := p.RedisClient.Close(); err != nil {

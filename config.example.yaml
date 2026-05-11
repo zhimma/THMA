@@ -55,6 +55,13 @@ job:
     critical: ${JOB_QUEUE_CRITICAL:3}
     low: ${JOB_QUEUE_LOW:1}
 
+temporal:
+  enabled: ${TEMPORAL_ENABLED:false}
+  host_port: ${TEMPORAL_HOST_PORT:127.0.0.1:7233}
+  namespace: ${TEMPORAL_NAMESPACE:default}
+  task_queue: ${TEMPORAL_TASK_QUEUE:health-ai}
+  identity: ${TEMPORAL_IDENTITY:grove-worker}
+
 casbin:
   enforcers:
     api:
@@ -128,6 +135,20 @@ cors:
     - ${CORS_ALLOWED_HEADER_3:X-Request-Id}
   allow_credentials: ${CORS_ALLOW_CREDENTIALS:false}
   max_age: ${CORS_MAX_AGE:600}
+
+ai:
+  model_gateway:
+    provider: ${AI_MODEL_GATEWAY_PROVIDER:mock}
+    # Include the API prefix expected by the provider, for example:
+    # https://api.openai.com/v1
+    # https://dashscope.aliyuncs.com/compatible-mode/v1
+    base_url: ${AI_MODEL_GATEWAY_BASE_URL:}
+    api_key: ${AI_MODEL_GATEWAY_API_KEY:}
+    text_model: ${AI_MODEL_GATEWAY_TEXT_MODEL:}
+    vision_model: ${AI_MODEL_GATEWAY_VISION_MODEL:}
+    embedding_model: ${AI_MODEL_GATEWAY_EMBEDDING_MODEL:}
+    rerank_model: ${AI_MODEL_GATEWAY_RERANK_MODEL:}
+    timeout_seconds: ${AI_MODEL_GATEWAY_TIMEOUT_SECONDS:60}
 
 api:
   prefix: ${API_PREFIX:/api/v1}

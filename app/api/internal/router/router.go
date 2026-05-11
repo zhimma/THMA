@@ -36,7 +36,9 @@ func (r *Router) InstallToEngine(engine *gin.Engine) {
 	protected := v1.Group("")
 	protected.Use(r.userAuth.Required())
 
-	handler.RegisterAuthRoutes(public, r.p)
+	handler.RegisterAuthRoutes(public, protected, r.p)
 	handler.RegisterStarterRoutes(public, protected, r.p)
+	handler.RegisterHealthRoutes(protected, r.p)
+	handler.RegisterAgentRoutes(protected, r.p)
 	// artisan:register-routes
 }

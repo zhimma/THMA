@@ -358,16 +358,32 @@ func (s *RecordService) DashboardData(ctx context.Context, userID string) (*Dash
 	s.db.WithContext(ctx).Model(&model.ArchiveDraft{}).Where("user_id = ? AND status = ?", userID, "pending").Count(&pendingDrafts)
 	summary.PendingDrafts = int(pendingDrafts)
 
+	// 获取开放风险数
+	var openRiskCount int64
+	s.db.WithContext(ctx).Model(&model.RiskAlert{}).Where("user_id = ? AND status = ?", userID, "open").Count(&openRiskCount)
+	summary.OpenRiskCount = int(openRiskCount)
+
+	// 获取最近确认记录
+	var confirmations []model.ArchiveConfirmation
+	s.db.WithContext(ctx).
+		Where("user_id = ?", userID).
+		Order("created_at DESC").
+		Limit(10).
+		Find(&confirmations)
+	summary.Confirmations = confirmations
+
 	return summary, nil
 }
 
 // DashboardSummary 仪表盘摘要
 type DashboardSummary struct {
-	UserID        string                              `json:"user_id"`
-	RecordCount   int                                 `json:"record_count"`
-	MetricCount   int                                 `json:"metric_count"`
-	PendingDrafts int                                 `json:"pending_drafts"`
-	LatestMetrics map[string]model.HealthMetricRecord `json:"latest_metrics"`
+	UserID         string                              `json:"user_id"`
+	RecordCount    int                                 `json:"record_count"`
+	MetricCount    int                                 `json:"metric_count"`
+	PendingDrafts  int                                 `json:"pending_drafts"`
+	OpenRiskCount  int                                 `json:"open_risk_count"`
+	LatestMetrics  map[string]model.HealthMetricRecord `json:"latest_metrics"`
+	Confirmations  []model.ArchiveConfirmation         `json:"confirmations"`
 }
 
 // SortRecordsByTime 按时间排序记录

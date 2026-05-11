@@ -15,10 +15,12 @@ type Config struct {
 	Redis       RedisConfig     `yaml:"redis"`
 	JWT         JWTConfig       `yaml:"jwt"`
 	Job         JobConfig       `yaml:"job"`
+	Temporal    TemporalConfig  `yaml:"temporal"`
 	Casbin      CasbinConfig    `yaml:"casbin"`
 	Storage     StorageConfig   `yaml:"storage"`
 	Docs        DocsConfig      `yaml:"docs"`
 	CORS        CORSConfig      `yaml:"cors"`
+	AI          AIConfig        `yaml:"ai"`
 	API         APIConfig       `yaml:"api"`
 }
 
@@ -81,6 +83,14 @@ type JobConfig struct {
 	Queues      map[string]int `yaml:"queues"`
 }
 
+type TemporalConfig struct {
+	Enabled   bool   `yaml:"enabled"`
+	HostPort  string `yaml:"host_port"`
+	Namespace string `yaml:"namespace"`
+	TaskQueue string `yaml:"task_queue"`
+	Identity  string `yaml:"identity"`
+}
+
 type CasbinConfig struct {
 	Enforcers map[string]CasbinEnforcerConfig `yaml:"enforcers"`
 }
@@ -139,6 +149,21 @@ type CORSConfig struct {
 	AllowedHeaders   []string `yaml:"allowed_headers"`
 	AllowCredentials bool     `yaml:"allow_credentials"`
 	MaxAge           int      `yaml:"max_age"`
+}
+
+type AIConfig struct {
+	ModelGateway ModelGatewayConfig `yaml:"model_gateway"`
+}
+
+type ModelGatewayConfig struct {
+	Provider       string `yaml:"provider"`
+	BaseURL        string `yaml:"base_url"`
+	APIKey         string `yaml:"api_key"`
+	TextModel      string `yaml:"text_model"`
+	VisionModel    string `yaml:"vision_model"`
+	EmbeddingModel string `yaml:"embedding_model"`
+	RerankModel    string `yaml:"rerank_model"`
+	TimeoutSeconds int    `yaml:"timeout_seconds"`
 }
 
 type APIConfig struct {

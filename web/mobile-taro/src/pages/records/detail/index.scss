@@ -1,0 +1,35 @@
+.detail__valueRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.detail__value {
+  color: #1f2a28;
+  font-size: 40rpx;
+  font-weight: 760;
+}
+
+.detail__summary {
+  display: block;
+  margin-top: 18rpx;
+  color: #1f2a28;
+  font-size: 28rpx;
+  line-height: 1.45;
+}
+
+.detail__fieldLabel {
+  display: block;
+  margin-top: 14rpx;
+  color: #5f6f6b;
+  font-size: 24rpx;
+}
+
+.detail__fieldValue {
+  display: block;
+  margin-top: 6rpx;
+  color: #1f2a28;
+  font-size: 28rpx;
+  line-height: 1.4;
+}

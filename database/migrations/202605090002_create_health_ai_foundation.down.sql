@@ -1,0 +1,11 @@
+DROP TABLE IF EXISTS ai_evaluation_samples;
+DROP TABLE IF EXISTS health_memory_candidates;
+DROP TABLE IF EXISTS health_memory_items;
+DROP TABLE IF EXISTS rag_chunks;
+DROP TABLE IF EXISTS rag_documents;
+DROP TABLE IF EXISTS rag_corpora;
+DROP TABLE IF EXISTS model_call_logs;
+DROP TABLE IF EXISTS ai_flow_runs;
+DROP TABLE IF EXISTS ai_flow_definitions;
+DROP TABLE IF EXISTS ai_schema_contracts;
+DROP TABLE IF EXISTS ai_prompt_templates;

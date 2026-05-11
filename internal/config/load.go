@@ -99,6 +99,18 @@ func defaultConfig() Config {
 				"low":      1,
 			},
 		},
+		Temporal: TemporalConfig{
+			HostPort:  "127.0.0.1:7233",
+			Namespace: "default",
+			TaskQueue: "health-ai",
+			Identity:  "grove-worker",
+		},
+		AI: AIConfig{
+			ModelGateway: ModelGatewayConfig{
+				Provider:       "mock",
+				TimeoutSeconds: 60,
+			},
+		},
 		Casbin: CasbinConfig{
 			Enforcers: map[string]CasbinEnforcerConfig{},
 		},
@@ -285,6 +297,45 @@ func applyEnvironmentOverrides(cfg *Config) {
 	if value := os.Getenv("WORKER_ENABLED"); value != "" {
 		cfg.Job.Enabled = parseBool(value)
 	}
+	if value := os.Getenv("TEMPORAL_ENABLED"); value != "" {
+		cfg.Temporal.Enabled = parseBool(value)
+	}
+	if value := os.Getenv("TEMPORAL_HOST_PORT"); value != "" {
+		cfg.Temporal.HostPort = value
+	}
+	if value := os.Getenv("TEMPORAL_NAMESPACE"); value != "" {
+		cfg.Temporal.Namespace = value
+	}
+	if value := os.Getenv("TEMPORAL_TASK_QUEUE"); value != "" {
+		cfg.Temporal.TaskQueue = value
+	}
+	if value := os.Getenv("TEMPORAL_IDENTITY"); value != "" {
+		cfg.Temporal.Identity = value
+	}
+	if value := os.Getenv("AI_MODEL_GATEWAY_PROVIDER"); value != "" {
+		cfg.AI.ModelGateway.Provider = value
+	}
+	if value := os.Getenv("AI_MODEL_GATEWAY_BASE_URL"); value != "" {
+		cfg.AI.ModelGateway.BaseURL = value
+	}
+	if value := os.Getenv("AI_MODEL_GATEWAY_API_KEY"); value != "" {
+		cfg.AI.ModelGateway.APIKey = value
+	}
+	if value := os.Getenv("AI_MODEL_GATEWAY_TEXT_MODEL"); value != "" {
+		cfg.AI.ModelGateway.TextModel = value
+	}
+	if value := os.Getenv("AI_MODEL_GATEWAY_VISION_MODEL"); value != "" {
+		cfg.AI.ModelGateway.VisionModel = value
+	}
+	if value := os.Getenv("AI_MODEL_GATEWAY_EMBEDDING_MODEL"); value != "" {
+		cfg.AI.ModelGateway.EmbeddingModel = value
+	}
+	if value := os.Getenv("AI_MODEL_GATEWAY_RERANK_MODEL"); value != "" {
+		cfg.AI.ModelGateway.RerankModel = value
+	}
+	if value := os.Getenv("AI_MODEL_GATEWAY_TIMEOUT_SECONDS"); value != "" {
+		cfg.AI.ModelGateway.TimeoutSeconds = parseInt(value, cfg.AI.ModelGateway.TimeoutSeconds)
+	}
 }
 
 func parseBool(value string) bool {
@@ -335,6 +386,24 @@ func (c *Config) normalize(service string, debugConfigured bool) {
 	}
 	if strings.TrimSpace(c.JWT.Issuer) == "" {
 		c.JWT.Issuer = c.App.Name
+	}
+	if strings.TrimSpace(c.Temporal.HostPort) == "" {
+		c.Temporal.HostPort = "127.0.0.1:7233"
+	}
+	if strings.TrimSpace(c.Temporal.Namespace) == "" {
+		c.Temporal.Namespace = "default"
+	}
+	if strings.TrimSpace(c.Temporal.TaskQueue) == "" {
+		c.Temporal.TaskQueue = "health-ai"
+	}
+	if strings.TrimSpace(c.Temporal.Identity) == "" {
+		c.Temporal.Identity = c.App.Name + "-" + defaultString(service, "worker")
+	}
+	if strings.TrimSpace(c.AI.ModelGateway.Provider) == "" {
+		c.AI.ModelGateway.Provider = "mock"
+	}
+	if c.AI.ModelGateway.TimeoutSeconds <= 0 {
+		c.AI.ModelGateway.TimeoutSeconds = 60
 	}
 	if strings.TrimSpace(c.API.Prefix) == "" {
 		c.API.Prefix = "/api/v1"
@@ -420,6 +489,9 @@ func (c Config) Validate(service string) error {
 	if c.Job.Enabled && !c.Redis.Enabled {
 		return fmt.Errorf("job requires redis to be enabled")
 	}
+	if c.Temporal.Enabled && strings.TrimSpace(c.Temporal.TaskQueue) == "" {
+		return fmt.Errorf("temporal task_queue is required when enabled")
+	}
 	if c.CORS.AllowCredentials && containsString(c.CORS.AllowedOrigins, "*") {
 		return fmt.Errorf("cors allow_credentials cannot be used with wildcard origin")
 	}
@@ -438,6 +510,13 @@ func (c Config) Validate(service string) error {
 	}
 	_ = service
 	return nil
+}
+
+func defaultString(value, fallback string) string {
+	if strings.TrimSpace(value) == "" {
+		return fallback
+	}
+	return strings.TrimSpace(value)
 }
 
 func validatePort(name, value string) error {

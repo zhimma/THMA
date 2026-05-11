@@ -1,0 +1,72 @@
+.trends__picker {
+  height: 72rpx;
+  margin-bottom: 20rpx;
+  padding: 0 20rpx;
+  border: 1rpx solid rgba(31, 89, 190, 0.12);
+  border-radius: 8rpx;
+  background: #fff;
+  color: #14213d;
+  font-size: 28rpx;
+  line-height: 72rpx;
+}
+
+.trends__chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 320rpx;
+  gap: 18rpx;
+}
+
+.trends__barItem {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.trends__barTrack {
+  display: flex;
+  align-items: flex-end;
+  width: 48rpx;
+  height: 190rpx;
+  border-radius: 8rpx;
+  background: #edf4ff;
+  overflow: hidden;
+}
+
+.trends__bar {
+  width: 100%;
+  border-radius: 8rpx 8rpx 0 0;
+  background: linear-gradient(180deg, #39a1ff, #165dff);
+}
+
+.trends__barValue {
+  margin-top: 10rpx;
+  color: #14213d;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.trends__barDate {
+  margin-top: 4rpx;
+  color: #62708d;
+  font-size: 22rpx;
+}
+
+.trends__advice {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.trends__adviceText {
+  display: block;
+  padding-left: 18rpx;
+  border-left: 6rpx solid #165dff;
+  color: #33405c;
+  font-size: 28rpx;
+  line-height: 1.45;
+}
